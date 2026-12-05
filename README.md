@@ -54,6 +54,7 @@ run_app.bat                create .venv, install missing packages, run app
 build_exe.bat              create dist\RVC_F0_Stabilizer\RVC_F0_Stabilizer.exe
 README.md                  English README
 README.ja.md               Japanese README
+LICENSE                    MIT license
 ```
 
 `config.json` is created automatically next to the application on first run.
@@ -88,6 +89,10 @@ A built executable may exist at this path, relative to the project folder:
 ```text
 dist\RVC_F0_Stabilizer\RVC_F0_Stabilizer.exe
 ```
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
 
 ## Notes
 

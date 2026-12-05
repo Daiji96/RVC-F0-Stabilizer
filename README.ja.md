@@ -52,6 +52,7 @@ run_app.bat                .venv作成、不足分のインストール、アプ
 build_exe.bat              dist\RVC_F0_Stabilizer\RVC_F0_Stabilizer.exe の生成
 README.md                  英語README
 README.ja.md               日本語README
+LICENSE                    MITライセンス
 ```
 
 `config.json` は初回起動時に、アプリと同じフォルダに自動で作られます。
@@ -83,6 +84,10 @@ dist\RVC_F0_Stabilizer\
 ```text
 dist\RVC_F0_Stabilizer\RVC_F0_Stabilizer.exe
 ```
+
+## ライセンス
+
+MITライセンスです。詳細は [LICENSE](LICENSE) を参照してください。
 
 ## 注意
 
