@@ -19,10 +19,19 @@ Dependencies: sounddevice, numpy, scipy, librosa
 
 import json
 import math
+import os
 import sys
+import tempfile
 import threading
 from collections import deque
 from pathlib import Path
+
+# Keep numba's on-disk cache outside the application/distribution folder.
+# This avoids embedding machine-specific paths in the packaged files.
+os.environ.setdefault(
+    "NUMBA_CACHE_DIR",
+    str(Path(tempfile.gettempdir()) / "rvc_f0_stabilizer_numba_cache"),
+)
 
 import numpy as np
 import sounddevice as sd

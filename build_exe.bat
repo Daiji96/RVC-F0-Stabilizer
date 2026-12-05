@@ -59,6 +59,9 @@ if errorlevel 1 (
   exit /b 1
 )
 
+echo [INFO] Removing numba cache files before packaging...
+for /r "%VENV_DIR%\Lib\site-packages" %%f in (*.nbc *.nbi) do del /q "%%f" 2>nul
+
 echo [INFO] Building the executable...
 "%VENV_PY%" -m PyInstaller ^
   --noconfirm ^
