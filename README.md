@@ -8,6 +8,18 @@ Real-time voice processing before RVC.
 - **Output**: the playback device selected in the dropdown. This is where the app writes its processed audio — it is not necessarily a speaker you listen to.
 - The app does not need to know VB-Cable, YAMAHA, BlackHole, etc. It simply lists all devices that can record and all devices that can play.
 
+## Why use this app
+
+RVC extracts F0 from the audio it receives. For male voices with low F0, a short analysis frame and noisy input can cause unstable or incorrect F0 detection (octave jumps, voiced/unvoiced mistakes). That instability can produce hoarse or garbled artifacts often called "gabi voice".
+
+This app conditions the microphone signal before RVC:
+
+- F0 estimates are smoothed with a median over recent frames.
+- The internal analysis frame is long enough to cover at least two periods of 60 Hz, which helps low male voices.
+- A pitch-period comb filter reinforces the stabilized period so the harmonic structure is clearer to RVC's F0 extractor.
+
+This can reduce F0 misdetection and make RVC's pitch tracking more stable. It is not a cure: model quality, training data, formants, clipping, noise, sample-rate mismatch, and RVC's own F0 method still matter. It does not replace RVC's F0 extraction.
+
 ## Routing
 
 There are two common ways to use the Output.
@@ -44,6 +56,32 @@ A physical speaker cannot normally be read by RVC. If RVC must capture it, use W
 
 The comb depth controls how much of the delayed (one-period) signal is mixed in.
 Output gain compensates for the normalization.
+
+Internal fixed values: band-pass 60 Hz - 8 kHz, F0 search range 60 - 1200 Hz,
+and F0 updates about every 50 ms. The analysis frame is always at least two
+periods of 60 Hz (about 1602 samples at 48 kHz), even if a smaller frame length
+is selected.
+
+## Settings
+
+| Setting | What it does | Guidance |
+|---|---|---|
+| **Input** | Selects the recording device. | Use the microphone or the recording side of a virtual cable. |
+| **Output** | Selects the playback device where the processed audio is written. | Use a virtual cable's playback side (e.g. `Cable Input`) to feed RVC, or a speaker/headphone to listen. |
+| **Refresh devices** | Re-reads the device list. | Use after plugging or unplugging devices. The current selection is kept when possible. |
+| **Sample rate** | Sets the stream sample rate. | Both Input and Output must support it. 48 kHz is safest for virtual cables; 44.1 kHz for devices that require it; 40 kHz is rarely needed. |
+| **Block size** | Audio callback size in samples. | Smaller = lower latency but more CPU and more callbacks. 256 is a good default; 128 for low latency; 512/1024 for stability. |
+| **Analysis length** | Length of the buffer used for F0 analysis. | Longer = more context and more stable F0; shorter = more responsive. Internally it is raised to at least two periods of 60 Hz, so the effective length may be larger than the selected value. |
+| **Frame length** | `librosa` frame length for pitch estimation. | Internally raised to at least two periods of 60 Hz (about 1602 samples at 48 kHz), so small values may be increased. 2048 gives more context but is heavier. |
+| **Pitch method** | Chooses `yin` or `pyin`. | `yin` is the default and lighter for real-time use. `pyin` is more stable for voiced/unvoiced decisions but heavier and can glitch at very small block sizes. |
+| **F0 smoothing window** | Number of recent F0 estimates used for the median. | Larger = smoother and less jitter, but slower to follow real pitch changes. Smaller = more responsive but more jitter. Default 5. |
+| **Snap F0 to semitone** | Quantizes F0 to the nearest semitone on an A440 grid. | Can stabilize pitch, but may transpose the voice by up to half a semitone. Off by default to avoid unwanted pitch changes. |
+| **Comb filter depth** | How much of a one-period delayed copy is mixed into the signal. | 0 = no comb. 0.3-0.5 is a good starting range. Too high (above about 0.7) can sound nasal or metallic. The output is normalized by `1 / (1 + depth)`. |
+| **Output gain** | Gain applied after processing. | Compensates for the comb normalization and keeps the level usable. 1.0 is the default; adjust to avoid clipping or silence. |
+| **Start / Stop** | Opens or closes the audio stream. | Settings are locked while running. |
+| **Level meter** | Shows the output RMS level. | Use it to check for clipping or a too-low signal. |
+| **Status** | Shows running/stopped state and stream or processing errors. | Check it if audio stops or sounds wrong. |
+| **`config.json`** | Stores the selected devices and settings. | Created next to the app on first run and loaded on the next start. |
 
 ## Files
 
